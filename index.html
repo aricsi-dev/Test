@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTL OPS — Sistema de Coordinación Operativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   DESIGN SYSTEM — BTL OPS
+═══════════════════════════════════════════════════ */
+:root {
+  --bg-0: #060709;
+  --bg-1: #0B0D11;
+  --bg-2: #101318;
+  --bg-3: #161A20;
+  --bg-4: #1C2028;
+  --bg-hover: #1F242D;
+
+  --bd-0: #191D24;
+  --bd-1: #222830;
+  --bd-2: #2D333D;
+  --bd-accent: #00EAD340;
+
+  --accent: #00EAD3;
+  --accent-dim: #00EAD312;
+  --accent-glow: #00EAD330;
+  --accent-text: #00EAD3;
+
+  --orange: #FF6040;
+  --orange-dim: #FF604015;
+  --purple: #8B5CF6;
+  --purple-dim: #8B5CF615;
+
+  --tx-0: #E8E5DC;
+  --tx-1: #888480;
+  --tx-2: #484540;
+  --tx-3: #2A2825;
+
+  --success: #00E57A;
+  --success-dim: #00E57A15;
+  --warning: #FFB800;
+  --warning-dim: #FFB80015;
+  --danger: #FF3D5A;
+  --danger-dim: #FF3D5A15;
+  --info: #4DA6FF;
+  --info-dim: #4DA6FF15;
+
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-body: 'Outfit', sans-serif;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  --sidebar-w: 64px;
+  --sidebar-expanded: 220px;
+  --topbar-h: 56px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--bg-0);
+  color: var(--tx-0);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bd-2); border-radius: 2px; }
+
+/* ── Selection ── */
+::selection { background: var(--accent-glow); color: var(--accent); }
+
+/* ── Background grid ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--bd-0) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bd-0) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══ LAYOUT ═══ */
+#app { position: relative; z-index: 1; min-height: 100vh; display: flex; }
+
+/* ── Sidebar ── */
+#sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--bg-1);
+  border-right: 1px solid var(--bd-0);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+#sidebar:hover { width: var(--sidebar-expanded); }
+#sidebar:hover .nav-label { opacity: 1; transform: translateX(0); }
+#sidebar:hover .logo-full { opacity: 1; }
+#sidebar:hover .logo-short { opacity: 0; }
+
+.logo-wrap {
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--bd-0);
+  position: relative;
+  flex-shrink: 0;
+}
+.logo-short {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+  position: absolute;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.logo-full {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--tx-0);
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity 0.2s 0.05s;
+  white-space: nowrap;
+}
+.logo-full span { color: var(--accent); }
+
+.nav-section { flex: 1; overflow: hidden; padding: 12px 0; }
+.nav-sep { height: 1px; background: var(--bd-0); margin: 8px 12px; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  cursor: pointer;
+  color: var(--tx-1);
+  text-decoration: none;
+  transition: var(--transition);
+  position: relative;
+  white-space: nowrap;
+  border-radius: 0;
+}
+.nav-item:hover { color: var(--tx-0); background: var(--bg-hover); }
+.nav-item.active {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 20%; bottom: 20%;
+  width: 2px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+.nav-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.nav-icon svg { width: 18px; height: 18px; }
+.nav-label {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.nav-bottom {
+  border-top: 1px solid var(--bd-0);
+  padding: 12px 0;
+  flex-shrink: 0;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.user-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  font-family: var(--font-display);
+  flex-shrink: 0;
+}
+.user-info { opacity: 0; transition: opacity 0.15s; }
+#sidebar:hover .user-info { opacity: 1; }
+.user-name { font-size: 12px; font-weight: 500; color: var(--tx-0); }
+.user-role { font-size: 10px; color: var(--tx-1); }
+
+/* ── Main content ── */
+#main {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Topbar ── */
+#topbar {
+  height: var(--topbar-h);
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--bd-0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-breadcrumb {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx-0);
+}
+.topbar-sub {
+  font-size: 12px;
+  color: var(--tx-1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.icon-btn {
+  width: 34px; height: 34px;
+  border-radius: var(--r-md);
+  background: transparent;
+  border: 1px solid var(--bd-1);
+  color: var(--tx-1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+.icon-btn:hover { border-color: var(--bd-2); color: var(--tx-0); background: var(--bg-hover); }
+
+.notif-badge {
+  position: relative;
+}
+.notif-badge::after {
+  content: '';
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+  border: 1.5px solid var(--bg-1);
+}
+
+/* ── Content area ── */
+#content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* ═══ COMPONENTS ═══ */
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg-0);
+  border-color: var(--accent);
+}
+.btn-primary:hover {
+  background: #20F5E0;
+  transform: translateY(-1px);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--tx-1);
+  border-color: var(--bd-1);
+}
+.btn-ghost:hover {
+  background: var(--bg-hover);
+  color: var(--tx-0);
+  border-color: var(--bd-2);
+}
+.btn-danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger:hover { background: var(--danger); color: white; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon { padding: 7px; }
+.btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-0);
+  border-radius: var(--r-lg);
+  transition: var(--transition);
+}
+.card:hover { border-color: var(--bd-1); }
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--bd-0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx-0);
+  letter-spacing: 0.02em;
+}
+.card-body { padding: 20px; }
+
+/* ── Metric cards ── */
+.metric-card {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-0);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.metric-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.metric-card:hover { border-color: var(--bd-1); }
+.metric-card:hover::after { opacity: 1; }
+.metric-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tx-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--tx-0);
+  line-height: 1;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+.metric-value.accent { color: var(--accent); }
+.metric-value.warning { color: var(--warning); }
+.metric-value.danger { color: var(--danger); }
+.metric-sub {
+  font-size: 11px;
+  color: var(--tx-2);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.metric-sub.up { color: var(--success); }
+.metric-sub.down { color: var(--danger); }
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.badge-success { background: var(--success-dim); color: var(--success); border: 1px solid var(--success)30; }
+.badge-warning { background: var(--warning-dim); color: var(--warning); border: 1px solid var(--warning)30; }
+.badge-danger  { background: var(--danger-dim);  color: var(--danger);  border: 1px solid var(--danger)30; }
+.badge-info    { background: var(--info-dim);    color: var(--info);    border: 1px solid var(--info)30; }
+.badge-neutral { background: var(--bg-4);        color: var(--tx-1);    border: 1px solid var(--bd-1); }
+.badge-accent  { background: var(--accent-dim);  color: var(--accent);  border: 1px solid var(--accent-glow); }
+
+/* Status dot */
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.dot-success { background: var(--success); }
+.dot-warning { background: var(--warning); }
+.dot-danger  { background: var(--danger); }
+.dot-info    { background: var(--info); }
+.dot-neutral { background: var(--tx-2); }
+.dot-live {
+  background: var(--danger);
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 var(--danger)60; }
+  50% { box-shadow: 0 0 0 5px transparent; }
+}
+
+/* ── Tables ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tx-2);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--bd-0);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--bd-0);
+  font-size: 13px;
+  color: var(--tx-1);
+  vertical-align: middle;
+}
+.data-table tbody tr {
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.data-table tbody tr:hover { background: var(--bg-hover); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table td.primary { color: var(--tx-0); font-weight: 500; }
+.data-table td.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--bd-0);
+  margin-bottom: 24px;
+}
+.tab {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tx-1);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab:hover { color: var(--tx-0); }
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ── Inputs ── */
+.input-wrap { position: relative; }
+.input {
+  width: 100%;
+  background: var(--bg-3);
+  border: 1px solid var(--bd-1);
+  border-radius: var(--r-md);
+  padding: 9px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--tx-0);
+  outline: none;
+  transition: var(--transition);
+}
+.input:focus { border-color: var(--accent-glow); background: var(--bg-4); }
+.input::placeholder { color: var(--tx-2); }
+.input-icon { padding-left: 36px; }
+.input-icon-wrap {
+  position: absolute;
+  left: 11px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--tx-2);
+  pointer-events: none;
+}
+.input-icon-wrap svg { width: 15px; height: 15px; }
+select.input { cursor: pointer; }
+
+/* ── Grids ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+/* ── Progress ── */
+.progress-bar {
+  height: 3px;
+  background: var(--bg-4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.6s ease;
+}
+.progress-fill.warning { background: var(--warning); }
+.progress-fill.danger { background: var(--danger); }
+.progress-fill.success { background: var(--success); }
+
+/* ── Zone card ── */
+.zone-card {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-0);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  transition: var(--transition);
+  cursor: pointer;
+}
+.zone-card:hover { border-color: var(--bd-1); transform: translateY(-1px); }
+.zone-card.zone-ok { border-left: 3px solid var(--success); }
+.zone-card.zone-warn { border-left: 3px solid var(--warning); }
+.zone-card.zone-crit { border-left: 3px solid var(--danger); }
+.zone-card.zone-idle { border-left: 3px solid var(--tx-2); }
+.zone-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.zone-name { font-family: var(--font-display); font-size: 13px; font-weight: 600; color: var(--tx-0); }
+.zone-meta { display: flex; gap: 14px; flex-wrap: wrap; }
+.zone-stat { }
+.zone-stat-label { font-size: 10px; color: var(--tx-2); margin-bottom: 2px; }
+.zone-stat-value { font-family: var(--font-mono); font-size: 16px; color: var(--tx-0); }
+
+/* ── Feed items ── */
+.feed { display: flex; flex-direction: column; gap: 0; }
+.feed-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bd-0);
+}
+.feed-item:last-child { border-bottom: none; }
+.feed-dot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding-top: 2px;
+}
+.feed-dot-line {
+  width: 1px;
+  flex: 1;
+  min-height: 12px;
+  background: var(--bd-0);
+  margin-top: 4px;
+}
+.feed-item:last-child .feed-dot-line { display: none; }
+.feed-body { flex: 1; min-width: 0; }
+.feed-title { font-size: 13px; color: var(--tx-0); font-weight: 500; margin-bottom: 2px; }
+.feed-sub { font-size: 11px; color: var(--tx-2); display: flex; gap: 8px; flex-wrap: wrap; }
+.feed-time { font-family: var(--font-mono); font-size: 10px; color: var(--tx-2); white-space: nowrap; padding-top: 3px; }
+
+/* ── Team status item ── */
+.team-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bd-0);
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.team-item:hover { background: var(--bg-hover); }
+.team-item:last-child { border-bottom: none; }
+.team-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-display);
+  flex-shrink: 0;
+}
+.team-info { flex: 1; min-width: 0; }
+.team-name { font-size: 13px; font-weight: 500; color: var(--tx-0); }
+.team-role { font-size: 11px; color: var(--tx-1); }
+.team-status { display: flex; align-items: center; gap: 6px; }
+.status-ring {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+.status-ring.ok { background: var(--success-dim); color: var(--success); border: 1.5px solid var(--success)50; }
+.status-ring.warn { background: var(--warning-dim); color: var(--warning); border: 1.5px solid var(--warning)50; }
+.status-ring.fail { background: var(--danger-dim); color: var(--danger); border: 1.5px solid var(--danger)50; }
+.status-ring.pend { background: var(--bg-4); color: var(--tx-2); border: 1.5px solid var(--bd-2); }
+
+/* ── Stats row ── */
+.stats-row {
+  display: flex;
+  gap: 1px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.stat-block {
+  flex: 1;
+  background: var(--bg-3);
+  padding: 16px;
+  text-align: center;
+}
+.stat-block-val {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--tx-0);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-block-label { font-size: 11px; color: var(--tx-2); }
+
+/* ── Checklist ── */
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bd-0);
+}
+.check-item:last-child { border-bottom: none; }
+.check-box {
+  width: 18px; height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid var(--bd-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.check-box.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.check-box.checked svg { display: block; }
+.check-box svg { display: none; width: 11px; height: 11px; color: var(--bg-0); }
+.check-text { flex: 1; }
+.check-label { font-size: 13px; color: var(--tx-0); }
+.check-label.done { text-decoration: line-through; color: var(--tx-2); }
+.check-meta { font-size: 11px; color: var(--tx-2); margin-top: 2px; }
+.check-priority { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 99px; margin-left: auto; flex-shrink: 0; }
+.check-priority.critical { background: var(--danger-dim); color: var(--danger); }
+.check-priority.high { background: var(--warning-dim); color: var(--warning); }
+.check-priority.normal { background: var(--bg-4); color: var(--tx-2); }
+
+/* ── KPI bar ── */
+.kpi-bar {
+  display: flex;
+  gap: 1px;
+  background: var(--bd-0);
+  border: 1px solid var(--bd-0);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.kpi-cell {
+  flex: 1;
+  background: var(--bg-2);
+  padding: 14px 16px;
+  transition: background 0.15s;
+}
+.kpi-cell:hover { background: var(--bg-hover); }
+.kpi-cell-label { font-size: 10px; color: var(--tx-2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.kpi-cell-val {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--tx-0);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.kpi-cell-val.accent { color: var(--accent); }
+.kpi-cell-val.success { color: var(--success); }
+.kpi-cell-val.warning { color: var(--warning); }
+.kpi-cell-sub { font-size: 10px; color: var(--tx-2); }
+
+/* ── Section headers ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx-0);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+}
+.section-title::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+/* ── Event detail header ── */
+.event-header {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-0);
+  border-radius: var(--r-xl);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.event-title-wrap {}
+.event-eyebrow { font-size: 11px; color: var(--tx-2); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.event-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--tx-0);
+  margin-bottom: 8px;
+}
+.event-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+.event-meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--tx-1); }
+.event-meta-item svg { width: 13px; height: 13px; color: var(--tx-2); }
+.event-actions { display: flex; gap: 8px; align-items: flex-start; }
+
+/* ── Report preview ── */
+.report-section {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-0);
+  border-radius: var(--r-lg);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.report-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-3);
+  border-bottom: 1px solid var(--bd-0);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tx-0);
+  letter-spacing: 0.04em;
+}
+.report-section-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent);
+  background: var(--accent-dim);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.report-section-body { padding: 16px; }
+.report-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.report-kpi {
+  background: var(--bg-3);
+  border-radius: var(--r-md);
+  padding: 12px;
+  text-align: center;
+}
+.report-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--tx-0);
+  margin-bottom: 3px;
+}
+.report-kpi-label { font-size: 10px; color: var(--tx-2); }
+
+/* ── Toast ── */
+.toast-container {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  background: var(--bg-3);
+  border: 1px solid var(--bd-1);
+  border-radius: var(--r-lg);
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 280px;
+  max-width: 360px;
+  animation: toast-in 0.3s ease;
+  box-shadow: 0 8px 32px #00000060;
+}
+@keyframes toast-in {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.toast.success { border-left: 3px solid var(--success); }
+.toast.warning { border-left: 3px solid var(--warning); }
+.toast.error { border-left: 3px solid var(--danger); }
+.toast.info { border-left: 3px solid var(--accent); }
+.toast-icon { flex-shrink: 0; margin-top: 1px; }
+.toast-icon svg { width: 16px; height: 16px; }
+.toast.success .toast-icon { color: var(--success); }
+.toast.warning .toast-icon { color: var(--warning); }
+.toast.error .toast-icon { color: var(--danger); }
+.toast.info .toast-icon { color: var(--accent); }
+.toast-body {}
+.toast-title { font-size: 13px; font-weight: 500; color: var(--tx-0); margin-bottom: 2px; }
+.toast-msg { font-size: 12px; color: var(--tx-1); }
+
+/* ── Modals ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: #00000088;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.modal {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-1);
+  border-radius: var(--r-xl);
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: modal-in 0.25s ease;
+}
+@keyframes modal-in {
+  from { transform: scale(0.96) translateY(10px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--bd-0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tx-0);
+}
+.modal-body { padding: 20px 24px; }
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--bd-0);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ── Form ── */
+.form-row { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tx-1);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+.form-hint { font-size: 11px; color: var(--tx-2); margin-top: 4px; }
+
+/* ── Login screen ── */
+#login-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9000;
+  flex-direction: column;
+}
+.login-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 30% 60%, #00EAD310 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 70% 30%, #8B5CF608 0%, transparent 60%);
+  pointer-events: none;
+}
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  padding: 0 20px;
+}
+.login-logo {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.login-logo-mark {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: block;
+}
+.login-logo-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--tx-0);
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.login-logo-sub { font-size: 13px; color: var(--tx-1); margin-top: 6px; }
+
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.role-card {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-1);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+.role-card:hover { border-color: var(--bd-2); background: var(--bg-3); }
+.role-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.role-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 10px; right: 12px;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.role-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--r-md);
+  background: var(--bg-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+.role-card.selected .role-icon { background: var(--accent-glow); }
+.role-name { font-size: 13px; font-weight: 600; color: var(--tx-0); margin-bottom: 3px; }
+.role-desc { font-size: 11px; color: var(--tx-2); line-height: 1.4; }
+
+/* ── Splitter layout ── */
+.split { display: grid; gap: 16px; }
+.split-2 { grid-template-columns: 1fr 1fr; }
+.split-3-2 { grid-template-columns: 3fr 2fr; }
+.split-2-3 { grid-template-columns: 2fr 3fr; }
+.split-60 { grid-template-columns: 60% 1fr; }
+
+/* ── Util ── */
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.gap-6 { gap: 6px; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.mb-24 { margin-bottom: 24px; }
+.text-accent { color: var(--accent); }
+.text-muted { color: var(--tx-2); font-size: 12px; }
+.text-sm { font-size: 12px; }
+.font-mono { font-family: var(--font-mono); }
+.font-display { font-family: var(--font-display); }
+.w-full { width: 100%; }
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--tx-2);
+}
+.empty-state svg { width: 40px; height: 40px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 13px; }
+
+/* ── Animations ── */
+.fade-in { animation: fade-in 0.25s ease; }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .split-3-2, .split-2-3, .split-60 { grid-template-columns: 1fr; }
+  .kpi-bar { flex-wrap: wrap; }
+  .report-kpi-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .role-grid { grid-template-columns: 1fr; }
+  .event-header { flex-direction: column; }
+  #content { padding: 16px; }
+}
+
+/* ── Incident severity indicators ── */
+.sev-bar {
+  width: 3px;
+  border-radius: 2px;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+.sev-low { background: var(--info); }
+.sev-med { background: var(--warning); }
+.sev-high { background: var(--danger); }
+.sev-resolved { background: var(--success); }
+
+/* Incident card */
+.incident-card {
+  background: var(--bg-3);
+  border: 1px solid var(--bd-0);
+  border-radius: var(--r-md);
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  transition: background 0.15s;
+}
+.incident-card:hover { background: var(--bg-hover); }
+.incident-body { flex: 1; min-width: 0; }
+.incident-title { font-size: 13px; font-weight: 500; color: var(--tx-0); margin-bottom: 3px; }
+.incident-meta { font-size: 11px; color: var(--tx-2); display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ── Scan line decoration ── */
+.scan-decoration {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+  opacity: 0;
+  animation: scan 4s ease-in-out infinite;
+}
+@keyframes scan {
+  0%, 100% { opacity: 0; transform: translateY(0); }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.1; }
+  50% { transform: translateY(100px); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-card fade-in">
+    <div class="login-logo">
+      <span class="login-logo-mark">◆ SISTEMA OPERATIVO</span>
+      <div class="login-logo-title">BTL<span style="color:var(--accent)">OPS</span></div>
+      <div class="login-logo-sub">Coordinación de eventos Below The Line</div>
+    </div>
+    <div class="role-grid" id="role-grid"></div>
+    <button class="btn btn-primary w-full" style="padding:12px;font-size:14px;justify-content:center;" onclick="doLogin()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Acceder al sistema
+    </button>
+    <p style="text-align:center;margin-top:16px;font-size:11px;color:var(--tx-2);">v2.1.0 · BTL OPS Platform · Uso interno</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════════════ -->
+<div id="app" style="display:none;">
+
+  <!-- Sidebar -->
+  <nav id="sidebar">
+    <div class="logo-wrap">
+      <span class="logo-short">BO</span>
+      <span class="logo-full"><span>BTL</span>OPS</span>
+    </div>
+    <div class="nav-section" id="nav-main"></div>
+    <div class="nav-bottom">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">CG</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name">Coordinador</div>
+          <div class="user-role" id="user-role-label">Coordinador General</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div id="main">
+    <div id="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-breadcrumb" id="topbar-title">Dashboard</div>
+          <div class="topbar-sub" id="topbar-sub"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn notif-badge" onclick="showToast('info','Tienes 2 alertas pendientes','3 pendientes críticos sin cerrar para Evento Gato Yapero III')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </button>
+        <button class="icon-btn" onclick="navigate('ajustes')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="content" class="fade-in"></div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Modal container -->
+<div id="modal-root"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// MOCK DATA
+// ═══════════════════════════════════════════════════════
+const DATA = {
+  currentUser: null,
+
+  roles: [
+    { id: 'coord', name: 'Coordinador General', desc: 'Gestión completa del evento', icon: '🎯', initials: 'CG' },
+    { id: 'super', name: 'Supervisor de Zona', desc: 'Control de zona asignada', icon: '👁', initials: 'SZ' },
+    { id: 'activador', name: 'Activador / Promotor', desc: 'Ejecución de mecánica', icon: '⚡', initials: 'AP' },
+    { id: 'cliente', name: 'Cliente / Marca', desc: 'Vista de resultados', icon: '📊', initials: 'CL' },
+  ],
+
+  events: [
+    {
+      id: 'ev1',
+      name: 'Gato Yapero III',
+      client: 'Gato Yapero',
+      date: '2025-03-22',
+      time: '11:00 – 20:00',
+      venue: 'Plaza Norte, Lima',
+      status: 'live',
+      attendees: 2000,
+      team: 8,
+      briefingRate: 87,
+      zones: ['Registro', 'Gaming A', 'Gaming B', 'Sampling', 'Canje Merch', 'Salida'],
+    },
+    {
+      id: 'ev2',
+      name: 'Inka Fest Activación',
+      client: 'Inca Kola',
+      date: '2025-03-28',
+      time: '10:00 – 18:00',
+      venue: 'Jockey Plaza, Lima',
+      status: 'ready',
+      attendees: 800,
+      team: 6,
+      briefingRate: 100,
+      zones: ['Entrada', 'Sampling', 'Foto Spot', 'Canje'],
+    },
+    {
+      id: 'ev3',
+      name: 'Energy Rush BTL',
+      client: 'Volt Energy',
+      date: '2025-04-05',
+      time: '09:00 – 21:00',
+      venue: 'Megaplaza, Lima',
+      status: 'setup',
+      attendees: 1200,
+      team: 7,
+      briefingRate: 0,
+      zones: ['Módulo A', 'Módulo B', 'Foto Spot'],
+    },
+    {
+      id: 'ev4',
+      name: 'Movistar Play Day',
+      client: 'Movistar Perú',
+      date: '2025-03-14',
+      time: '11:00 – 19:00',
+      venue: 'Mall del Sur, Lima',
+      status: 'done',
+      attendees: 650,
+      team: 5,
+      briefingRate: 100,
+      zones: ['Registro', 'Demo', 'Premio'],
+    },
+  ],
+
+  team: [
+    { id: 't1', name: 'Valeria Torres',  role: 'Supervisora Zona A', zone: 'Gaming A',      initials: 'VT', color: '#00EAD3', briefing: 'ok',   quiz: 95, status: 'ok' },
+    { id: 't2', name: 'Marco Quispe',    role: 'Activador',          zone: 'Registro',       initials: 'MQ', color: '#4DA6FF', briefing: 'ok',   quiz: 88, status: 'ok' },
+    { id: 't3', name: 'Lucía Paredes',   role: 'Supervisora Zona B', zone: 'Gaming B',       initials: 'LP', color: '#FFB800', briefing: 'ok',   quiz: 75, status: 'warn' },
+    { id: 't4', name: 'Diego Ríos',      role: 'Activador',          zone: 'Sampling',       initials: 'DR', color: '#8B5CF6', briefing: 'ok',   quiz: 92, status: 'ok' },
+    { id: 't5', name: 'Ana Chávez',      role: 'Activador',          zone: 'Canje Merch',    initials: 'AC', color: '#00E57A', briefing: 'pend', quiz: 0,  status: 'pend' },
+    { id: 't6', name: 'Rodrigo Lima',    role: 'Logística',          zone: 'General',        initials: 'RL', color: '#FF6040', briefing: 'fail', quiz: 45, status: 'fail' },
+    { id: 't7', name: 'Camila Soto',     role: 'Activadora',         zone: 'Gaming A',       initials: 'CS', color: '#4DA6FF', briefing: 'ok',   quiz: 91, status: 'ok' },
+    { id: 't8', name: 'Javier Mendoza',  role: 'Técnico',            zone: 'General',        initials: 'JM', color: '#00EAD3', briefing: 'ok',   quiz: 85, status: 'ok' },
+  ],
+
+  pendientes: [
+    { id: 'p1', text: 'Confirmar energía eléctrica en venue', resp: 'Javier Mendoza', deadline: 'D-1', priority: 'critical', done: true },
+    { id: 'p2', text: 'Recepción de uniformes del proveedor (x8)', resp: 'Rodrigo Lima', deadline: 'D-1', priority: 'critical', done: true },
+    { id: 'p3', text: 'Confirmar permiso de montaje con administración', resp: 'Coordinador', deadline: 'D-2', priority: 'critical', done: true },
+    { id: 'p4', text: 'Prueba técnica de tótems (x3)', resp: 'Javier Mendoza', deadline: 'D-0 T-3h', priority: 'high', done: false },
+    { id: 'p5', text: 'Reposición de stock de merch Zone B', resp: 'Rodrigo Lima', deadline: 'D-0 T-4h', priority: 'high', done: false },
+    { id: 'p6', text: 'Activar encuesta de satisfacción en sistema', resp: 'Coordinador', deadline: 'D-0 T-1h', priority: 'normal', done: false },
+  ],
+
+  zonesLive: [
+    { id: 'z1', name: 'Registro', supervisor: 'Marco Quispe',  status: 'ok',   interactions: 312, stock: 100, lastUpdate: '14:45', notes: 'Flujo normal, sin colas' },
+    { id: 'z2', name: 'Gaming A', supervisor: 'Valeria Torres', status: 'ok',   interactions: 198, stock: 100, lastUpdate: '14:40', notes: 'Top scorer: Carlos M. con 2,450 pts' },
+    { id: 'z3', name: 'Gaming B', supervisor: 'Lucía Paredes',  status: 'warn', interactions: 145, stock: 75,  lastUpdate: '14:30', notes: 'Tótem 2 con lag. Técnico en camino' },
+    { id: 'z4', name: 'Sampling', supervisor: 'Diego Ríos',     status: 'ok',   interactions: 420, stock: 62,  lastUpdate: '14:42', notes: 'Stock al 62%. Solicitar reposición' },
+    { id: 'z5', name: 'Canje Merch', supervisor: 'Ana Chávez',  status: 'ok',   interactions: 189, stock: 80,  lastUpdate: '14:38', notes: 'Operación normal' },
+    { id: 'z6', name: 'Salida',   supervisor: '—',             status: 'idle',  interactions: 0,   stock: 100, lastUpdate: '—',     notes: 'No activa hasta las 17:00' },
+  ],
+
+  kpisLive: {
+    registros: 924,
+    dinamicas: 543,
+    merch: 189,
+    satisfaccion: 91,
+    tiempoPromedio: '3.2',
+    topScorer: 'Carlos M.',
+  },
+
+  incidents: [
+    { id: 'i1', title: 'Tótem 2 Gaming B con lag intermitente', zone: 'Gaming B', time: '14:28', sev: 'med', status: 'open',     reporter: 'Lucía Paredes',  action: 'Técnico asignado' },
+    { id: 'i2', title: 'Cola de 20+ personas en zona Registro', zone: 'Registro', time: '12:45', sev: 'low', status: 'resolved', reporter: 'Marco Quispe',   action: 'Se abrió segundo punto de atención' },
+    { id: 'i3', title: 'Stock de sampling al 35% (alerta temprana)', zone: 'Sampling', time: '13:10', sev: 'low', status: 'resolved', reporter: 'Diego Ríos', action: 'Reposición completada 13:40' },
+    { id: 'i4', title: 'Consumidor solicita participar 2 veces', zone: 'Gaming A', time: '11:55', sev: 'low', status: 'resolved', reporter: 'Valeria Torres', action: 'Protocolo estándar aplicado' },
+  ],
+
+  logs: [
+    { hora: '15:00', zona: 'Gaming A', estado: 'ok', interacciones: 48, nota: 'Operación excelente. Pico de afluencia a las 14:30.' },
+    { hora: '15:00', zona: 'Sampling', estado: 'ok', interacciones: 72, nota: 'Stock reabastecido. Flujo constante.' },
+    { hora: '14:00', zona: 'Gaming B', estado: 'warn', interacciones: 35, nota: 'Tótem 2 con lag. Técnico en camino.' },
+    { hora: '14:00', zona: 'Gaming A', estado: 'ok', interacciones: 52, nota: 'Sin novedad. Equipo motivado.' },
+    { hora: '14:00', zona: 'Registro', estado: 'ok', interacciones: 68, nota: 'Flujo normalizado post-pico.' },
+    { hora: '13:00', zona: 'Sampling', estado: 'warn', interacciones: 80, nota: 'Stock bajo 35%. Solicitada reposición urgente.' },
+  ],
+
+  reportTemplate: {
+    eventId: 'ev4',
+    eventName: 'Movistar Play Day',
+    client: 'Movistar Perú',
+    date: '14 marzo, 2025',
+    venue: 'Mall del Sur, Lima',
+    duration: '8 horas',
+    totalInteracciones: 650,
+    dinamicas: 380,
+    merch: 142,
+    satisfaccion: 94,
+    incidencias: 2,
+    tiempoPromedio: '3.8min',
+    topZone: 'Demo Zone',
+    summary: 'El evento se ejecutó dentro de los parámetros establecidos. La zona Demo superó las expectativas de interacción con 220 participantes (meta: 150). La satisfacción del público fue del 94%, con comentarios destacados sobre la calidad de la experiencia interactiva. Se presentaron 2 incidencias menores, ambas resueltas en menos de 10 minutos. El equipo demostró alta efectividad en la aplicación del briefing.',
+    learnings: [
+      'Ampliar la zona de Demo en futuras activaciones (+20% de espacio).',
+      'Implementar segundo punto de registro para eventos con +500 asistentes esperados.',
+      'Agenda una sesión de roleplay para el manejo de consumidores que intentan participar más de una vez.',
+    ],
+    zones: [
+      { name: 'Registro', interacciones: 650, satisfaccion: 96, incidencias: 0 },
+      { name: 'Demo Zone', interacciones: 220, satisfaccion: 97, incidencias: 0 },
+      { name: 'Premio', interacciones: 142, satisfaccion: 91, incidencias: 2 },
+    ],
+  },
+};
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const qs = sel => document.querySelector(sel);
+
+function el(tag, attrs = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of children) {
+    if (typeof c === 'string') e.insertAdjacentHTML('beforeend', c);
+    else if (c) e.appendChild(c);
+  }
+  return e;
+}
+
+function html(strings, ...vals) {
+  return strings.reduce((acc, s, i) => acc + s + (vals[i] != null ? vals[i] : ''), '');
+}
+
+function showToast(type, title, msg, duration = 4000) {
+  const icons = {
+    success: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,
+    warning: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    error:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+    info:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  };
+  const container = $('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<div class="toast-icon">${icons[type]||icons.info}</div><div class="toast-body"><div class="toast-title">${title}</div>${msg?`<div class="toast-msg">${msg}</div>`:''}</div>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(20px)'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, duration);
+}
+
+function showModal(titleText, bodyHTML, actions = []) {
+  const root = $('modal-root');
+  root.innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal fade-in">
+        <div class="modal-header">
+          <div class="modal-title">${titleText}</div>
+          <button class="icon-btn" onclick="closeModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">${bodyHTML}</div>
+        ${actions.length ? `<div class="modal-footer">${actions.join('')}</div>` : ''}
+      </div>
+    </div>`;
+}
+
+function closeModal() { $('modal-root').innerHTML = ''; }
+
+function statusBadge(status) {
+  const map = {
+    live:  ['badge-danger',  `<span class="dot dot-live"></span> En Vivo`],
+    ready: ['badge-success', `<span class="dot dot-success"></span> Listo`],
+    setup: ['badge-neutral', `<span class="dot dot-neutral"></span> Configurando`],
+    done:  ['badge-info',    `<span class="dot dot-info"></span> Completado`],
+  };
+  const [cls, txt] = map[status] || ['badge-neutral', status];
+  return `<span class="badge ${cls}">${txt}</span>`;
+}
+
+function zoneStatusClass(s) {
+  return { ok: 'zone-ok', warn: 'zone-warn', crit: 'zone-crit', idle: 'zone-idle' }[s] || 'zone-idle';
+}
+function zoneStatusBadge(s) {
+  const map = { ok: ['badge-success','Operativo'], warn: ['badge-warning','Atención'], crit: ['badge-danger','Crítico'], idle: ['badge-neutral','Inactivo'] };
+  const [cls, txt] = map[s]||['badge-neutral', s];
+  return `<span class="badge ${cls}">${txt}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// ROUTER
+// ═══════════════════════════════════════════════════════
+const routes = {};
+let currentRoute = '';
+
+function navigate(route, params = {}) {
+  currentRoute = route;
+  renderNav();
+  const content = $('content');
+  content.className = 'fade-in';
+  content.innerHTML = '';
+  void content.offsetHeight; // force reflow
+  content.className = 'fade-in';
+
+  if (routes[route]) {
+    routes[route](params);
+  } else {
+    content.innerHTML = `<div class="empty-state"><p>Vista no encontrada: ${route}</p></div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// NAV CONFIG
+// ═══════════════════════════════════════════════════════
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>` },
+  { id: 'eventos', label: 'Eventos', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>` },
+  { id: 'briefing-hub', label: 'Briefings', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>` },
+  { id: 'equipo', label: 'Equipo', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>` },
+  { id: 'pendientes', label: 'Pendientes', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>` },
+];
+
+function renderNav() {
+  const nav = $('nav-main');
+  nav.innerHTML = NAV_ITEMS.map(item => `
+    <div class="nav-item${currentRoute === item.id ? ' active' : ''}" onclick="navigate('${item.id}')">
+      <div class="nav-icon">${item.icon}</div>
+      <span class="nav-label">${item.label}</span>
+    </div>`).join('') + `
+    <div class="nav-sep"></div>
+    <div class="nav-item${currentRoute === 'ajustes' ? ' active' : ''}" onclick="navigate('ajustes')">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+      <span class="nav-label">Ajustes</span>
+    </div>`;
+}
+
+function setTopbar(title, sub = '') {
+  $('topbar-title').textContent = title;
+  $('topbar-sub').innerHTML = sub;
+}
+
+// ═══════════════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════════════
+let selectedRole = null;
+
+function renderLogin() {
+  const grid = $('role-grid');
+  grid.innerHTML = DATA.roles.map(r => `
+    <div class="role-card${selectedRole===r.id?' selected':''}" onclick="selectRole('${r.id}')">
+      <div class="role-icon">${r.icon}</div>
+      <div class="role-name">${r.name}</div>
+      <div class="role-desc">${r.desc}</div>
+    </div>`).join('');
+}
+
+function selectRole(id) {
+  selectedRole = id;
+  renderLogin();
+}
+
+function doLogin() {
+  if (!selectedRole) {
+    showToast('warning', 'Selecciona un rol', 'Elige tu rol para acceder al sistema');
+    return;
+  }
+  const role = DATA.roles.find(r => r.id === selectedRole);
+  DATA.currentUser = role;
+  $('user-avatar').textContent = role.initials;
+  $('user-name').textContent = role.name.split(' ')[0];
+  $('user-role-label').textContent = role.name;
+
+  const ls = $('login-screen');
+  ls.style.opacity = '0';
+  ls.style.transition = 'opacity 0.4s';
+  setTimeout(() => { ls.style.display = 'none'; }, 400);
+
+  $('app').style.display = 'flex';
+  setTimeout(() => {
+    navigate('dashboard');
+    showToast('success', `Bienvenido, ${role.name.split(' ')[0]}`, 'Sistema BTL OPS v2.1.0 · Todo listo');
+  }, 100);
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW: DASHBOARD
+// ═══════════════════════════════════════════════════════
+routes['dashboard'] = function() {
+  setTopbar('Dashboard', `<span style="color:var(--tx-2)">Lunes 17 mar, 2025</span>`);
+  const c = $('content');
+  const liveEvent = DATA.events.find(e => e.status === 'live');
+
+  c.innerHTML = `
+  <!-- Live alert -->
+  ${liveEvent ? `
+  <div style="background:var(--danger-dim);border:1px solid var(--danger)40;border-radius:var(--r-lg);padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;" onclick="navigate('evento-live',{id:'ev1'})">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="dot dot-live"></span>
+      <span style="font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--tx-0);">EVENTO EN VIVO: ${liveEvent.name}</span>
+      <span class="badge badge-danger">2,000 asistentes hoy</span>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();navigate('evento-live',{id:'ev1'})">
+      Ver panel en vivo →
+    </button>
+  </div>` : ''}
+
+  <!-- Metrics -->
+  <div class="grid-4 mb-20">
+    <div class="metric-card">
+      <div class="metric-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Eventos este mes
+      </div>
+      <div class="metric-value accent">7</div>
+      <div class="metric-sub up">↑ +2 vs mes anterior</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Briefings aprobados
+      </div>
+      <div class="metric-value">87<span style="font-size:16px;color:var(--tx-2)">%</span></div>
+      <div class="metric-sub">5 de 8 miembros del equipo</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label" style="color:var(--warning)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Pendientes críticos
+      </div>
+      <div class="metric-value warning">2</div>
+      <div class="metric-sub down">Sin resolver para D-0</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label" style="color:var(--success)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Reportes enviados
+      </div>
+      <div class="metric-value" style="color:var(--success)">3</div>
+      <div class="metric-sub up">Todos en &lt; 2h post-evento</div>
+    </div>
+  </div>
+
+  <div class="split split-3-2 mb-20">
+    <!-- Events table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Próximos eventos</span>
+        <button class="btn btn-ghost btn-sm" onclick="navigate('eventos')">Ver todos →</button>
+      </div>
+      <table class="data-table">
+        <thead><tr>
+          <th>Evento</th><th>Cliente</th><th>Fecha</th><th>Briefing</th><th>Estado</th>
+        </tr></thead>
+        <tbody>
+          ${DATA.events.map(ev => `
+          <tr onclick="navigate('evento-briefing',{id:'${ev.id}'})">
+            <td class="primary">${ev.name}</td>
+            <td>${ev.client}</td>
+            <td class="mono">${ev.date}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;min-width:100px;">
+                <div class="progress-bar" style="flex:1">
+                  <div class="progress-fill ${ev.briefingRate===100?'success':ev.briefingRate>60?'':'danger'}" style="width:${ev.briefingRate}%"></div>
+                </div>
+                <span class="font-mono" style="font-size:11px;color:var(--tx-2);min-width:30px">${ev.briefingRate}%</span>
+              </div>
+            </td>
+            <td>${statusBadge(ev.status)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Right panel -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Alertas -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Alertas activas</span>
+          <span class="badge badge-danger">2</span>
+        </div>
+        <div style="padding:4px 0;">
+          <div class="feed-item" style="padding:12px 16px;">
+            <div class="sev-bar sev-med" style="min-height:40px;"></div>
+            <div style="flex:1;padding-left:10px;">
+              <div class="feed-title">Rodrigo Lima reprobó el quiz (45%)</div>
+              <div class="feed-sub">Logística · Gato Yapero III · Requiere nueva revisión</div>
+            </div>
+          </div>
+          <div class="feed-item" style="padding:12px 16px;border-top:1px solid var(--bd-0);">
+            <div class="sev-bar sev-med" style="min-height:40px;"></div>
+            <div style="flex:1;padding-left:10px;">
+              <div class="feed-title">Ana Chávez no ha revisado el briefing</div>
+              <div class="feed-sub">Canje Merch · Gato Yapero III · Evento en vivo hoy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Acciones rápidas</span></div>
+        <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;">
+          <button class="btn btn-ghost w-full" style="justify-content:flex-start;" onclick="navigate('evento-briefing',{id:'ev1'})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Ver estado briefing equipo
+          </button>
+          <button class="btn btn-ghost w-full" style="justify-content:flex-start;" onclick="navigate('evento-live',{id:'ev1'})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Panel en vivo Gato Yapero III
+          </button>
+          <button class="btn btn-ghost w-full" style="justify-content:flex-start;" onclick="navigate('evento-reporte',{id:'ev4'})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar reporte Movistar
+          </button>
+          <button class="btn btn-ghost w-full" style="justify-content:flex-start;" onclick="openNewEventModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Crear nuevo evento
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity -->
+  <div class="section-header"><span class="section-title">Actividad reciente</span></div>
+  <div class="card">
+    <div class="card-body" style="padding:0;">
+      <div class="feed" style="padding:0 20px;">
+        ${[
+          {dot:'info',title:'Reporte Movistar Play Day enviado al cliente','sub':'Hace 2 días · PDF exportado · 1h 48min post-evento'},
+          {dot:'success',title:'Gato Yapero III: 100% checklists de apertura completados','sub':'Hoy 09:15 · 8 de 8 miembros confirmados'},
+          {dot:'warning',title:'Rodrigo Lima reprobó quiz de briefing (45%)','sub':'Hoy 08:30 · Se requiere nueva revisión del briefing'},
+          {dot:'success',title:'Inka Fest Activación: briefing 100% completado','sub':'Ayer 17:45 · 6 de 6 miembros aprobados'},
+          {dot:'info',title:'Nuevo evento creado: Energy Rush BTL','sub':'Hace 2 días · Volt Energy · Configuración en proceso'},
+        ].map(a => `
+        <div class="feed-item">
+          <div class="feed-dot-wrap"><span class="dot dot-${a.dot}"></span><div class="feed-dot-line"></div></div>
+          <div class="feed-body"><div class="feed-title">${a.title}</div><div class="feed-sub">${a.sub}</div></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// VIEW: EVENTOS
+// ═══════════════════════════════════════════════════════
+routes['eventos'] = function() {
+  setTopbar('Eventos', '');
+  const c = $('content');
+  c.innerHTML = `
+  <div class="flex-between mb-20">
+    <div class="flex gap-8">
+      <div class="input-wrap" style="width:260px;">
+        <span class="input-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input class="input input-icon" placeholder="Buscar eventos..." type="text">
+      </div>
+      <select class="input" style="width:150px;">
+        <option>Todos los estados</option>
+        <option>En Vivo</option>
+        <option>Listo</option>
+        <option>Configurando</option>
+        <option>Completado</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="openNewEventModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo Evento
+    </button>
+  </div>
+
+  <div class="card">
+    <table class="data-table">
+      <thead><tr>
+        <th>Nombre del evento</th><th>Cliente</th><th>Fecha</th><th>Venue</th><th>Equipo</th><th>Briefing</th><th>Estado</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${DATA.events.map(ev => `
+        <tr>
+          <td class="primary" style="cursor:pointer;" onclick="navigate('evento-briefing',{id:'${ev.id}'})">${ev.name}</td>
+          <td>${ev.client}</td>
+          <td class="mono">${ev.date}</td>
+          <td style="font-size:12px;">${ev.venue}</td>
+          <td class="mono">${ev.team}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;min-width:90px;">
+              <div class="progress-bar" style="flex:1">
+                <div class="progress-fill ${ev.briefingRate===100?'success':ev.briefingRate===0?'danger':''}" style="width:${ev.briefingRate}%"></div>
+              </div>
+              <span style="font-size:11px;font-family:var(--font-mono);color:var(--tx-2);min-width:28px;">${ev.briefingRate}%</span>
+            </div>
+          </td>
+          <td>${statusBadge(ev.status)}</td>
+          <td>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-ghost btn-sm btn-icon" title="Briefing" onclick="navigate('evento-briefing',{id:'${ev.id}'})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+              </button>
+              ${ev.status === 'live' ? `<button class="btn btn-danger btn-sm btn-icon" title="Live" onclick="navigate('evento-live',{id:'${ev.id}'})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </button>` : ''}
+              ${ev.status === 'done' ? `<button class="btn btn-ghost btn-sm btn-icon" title="Reporte" onclick="navigate('evento-reporte',{id:'${ev.id}'})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+              </button>` : ''}
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// VIEW: EVENTO - BRIEFING
+// ═══════════════════════════════════════════════════════
+routes['evento-briefing'] = function({ id = 'ev1' } = {}) {
+  const ev = DATA.events.find(e => e.id === id) || DATA.events[0];
+  setTopbar(ev.name, `<span style="color:var(--tx-2)">Eventos /</span> ${ev.name} <span style="color:var(--tx-2)">/ Briefing</span>`);
+  const c = $('content');
+  const approved = DATA.team.filter(t => t.status === 'ok').length;
+  const pending  = DATA.team.filter(t => t.status === 'pend').length;
+  const failed   = DATA.team.filter(t => t.status === 'fail').length;
+
+  c.innerHTML = `
+  <!-- Event header -->
+  <div class="event-header">
+    <div class="event-title-wrap">
+      <div class="event-eyebrow">${ev.client}</div>
+      <div class="event-title">${ev.name}</div>
+      <div class="event-meta">
+        <div class="event-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${ev.date} · ${ev.time}</div>
+        <div class="event-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${ev.venue}</div>
+        <div class="event-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${ev.team} personas en equipo</div>
+      </div>
+    </div>
+    <div class="event-actions">
+      ${statusBadge(ev.status)}
+      <button class="btn btn-ghost btn-sm" onclick="sendReminder()">Enviar recordatorio</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('evento-live',{id:'${id}'})">Panel en vivo →</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+      Briefing
+    </div>
+    <div class="tab" onclick="navigate('evento-live',{id:'${id}'})">
+      <span class="dot dot-live" style="width:6px;height:6px;"></span> Live
+    </div>
+    <div class="tab" onclick="navigate('evento-reporte',{id:'${id}'})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+      Reporte
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="stats-row mb-20">
+    <div class="stat-block">
+      <div class="stat-block-val font-mono">${ev.team}</div>
+      <div class="stat-block-label">Total equipo</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-block-val font-mono" style="color:var(--success);">${approved}</div>
+      <div class="stat-block-label">Aprobados</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-block-val font-mono" style="color:var(--warning);">${pending}</div>
+      <div class="stat-block-label">Pendientes</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-block-val font-mono" style="color:var(--danger);">${failed}</div>
+      <div class="stat-block-label">Reprobados</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-block-val font-mono">${ev.briefingRate}%</div>
+      <div class="stat-block-label">Tasa aprobación</div>
+    </div>
+  </div>
+
+  <!-- Content split -->
+  <div class="split split-2-3">
+    <!-- Team list -->
+    <div>
+      <div class="section-header mb-12">
+        <span class="section-title">Estado del equipo</span>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('info','Recordatorio enviado','Push notification enviada a 2 miembros con briefing pendiente')">Recordar pendientes</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        ${DATA.team.map(m => `
+        <div class="team-item" onclick="showMemberModal('${m.id}')">
+          <div class="team-avatar" style="background:${m.color}20;color:${m.color};border:1.5px solid ${m.color}40;">${m.initials}</div>
+          <div class="team-info">
+            <div class="team-name">${m.name}</div>
+            <div class="team-role">${m.role} · ${m.zone}</div>
+          </div>
+          <div class="team-status">
+            ${m.quiz > 0 ? `<span class="font-mono" style="font-size:11px;color:${m.quiz>=80?'var(--success)':m.quiz>=60?'var(--warning)':'var(--danger)'};">${m.quiz}%</span>` : ''}
+            <div class="status-ring ${m.status === 'ok' ? 'ok' : m.status === 'warn' ? 'warn' : m.status === 'fail' ? 'fail' : 'pend'}">
+              ${m.status === 'ok' ? '✓' : m.status === 'warn' ? '!' : m.status === 'fail' ? '✗' : '?'}
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Briefing content + checklist -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Briefing progress visual -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Cobertura del briefing</span>
+          <span class="badge badge-${ev.briefingRate === 100 ? 'success' : ev.briefingRate > 60 ? 'warning' : 'danger'}">${ev.briefingRate}%</span>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:12px;color:var(--tx-2);">Progreso general</span>
+              <span class="font-mono" style="font-size:12px;color:var(--tx-0);">${approved}/${ev.team}</span>
+            </div>
+            <div class="progress-bar" style="height:6px;">
+              <div class="progress-fill success" style="width:${(approved/ev.team*100).toFixed(0)}%"></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+            ${[
+              { label: 'Briefing leído', val: approved + failed, total: ev.team, color: 'var(--info)' },
+              { label: 'Quiz completado', val: approved + failed, total: ev.team, color: 'var(--accent)' },
+              { label: 'Quiz aprobado (≥80%)', val: approved, total: ev.team, color: 'var(--success)' },
+              { label: 'Acción requerida', val: pending + failed, total: ev.team, color: 'var(--danger)' },
+            ].map(s => `
+            <div style="background:var(--bg-3);border-radius:var(--r-md);padding:12px;">
+              <div style="font-size:10px;color:var(--tx-2);margin-bottom:4px;">${s.label}</div>
+              <div style="font-family:var(--font-mono);font-size:18px;color:${s.color};">${s.val}<span style="font-size:12px;color:var(--tx-2);">/${s.total}</span></div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz results -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Distribución de puntajes</span>
+          <button class="btn btn-ghost btn-sm" onclick="showQuizModal()">Ver preguntas</button>
+        </div>
+        <div class="card-body">
+          ${DATA.team.filter(m => m.quiz > 0).sort((a,b) => b.quiz-a.quiz).map(m => `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-size:12px;color:var(--tx-1);">${m.name}</span>
+              <span class="font-mono" style="font-size:12px;color:${m.quiz>=80?'var(--success)':m.quiz>=60?'var(--warning)':'var(--danger)'};">${m.quiz}%</span>
+            </div>
+            <div class="progress-bar" style="height:4px;">
+              <div class="progress-fill ${m.quiz>=80?'success':m.quiz>=60?'warning':'danger'}" style="width:${m.quiz}%;"></div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// VIEW: EVENTO - LIVE
+// ═══════════════════════════════════════════════════════
+routes['evento-live'] = function({ id = 'ev1' } = {}) {
+  const ev = DATA.events.find(e => e.id === id) || DATA.events[0];
+  setTopbar(ev.name, `<span style="color:var(--tx-2)">Eventos /</span> ${ev.name} <span style="color:var(--tx-2)">/ Live</span>`);
+  const c = $('content');
+  const k = DATA.kpisLive;
+
+  c.innerHTML = `
+  <!-- Event header compact -->
+  <div class="event-header" style="padding:14px 20px;">
+    <div>
+      <div class="event-title" style="font-size:16px;margin-bottom:4px;">${ev.name}</div>
+      <div class="event-meta">
+        <div class="event-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Actualizado 15:02</div>
+        <div class="event-meta-item">${ev.venue}</div>
+      </div>
+    </div>
+    <div class="event-actions">
+      <span class="badge badge-danger"><span class="dot dot-live"></span> EN VIVO</span>
+      <button class="btn btn-ghost btn-sm" onclick="navigate('evento-briefing',{id:'${id}'})">← Briefing</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab" onclick="navigate('evento-briefing',{id:'${id}'})">Briefing</div>
+    <div class="tab active"><span class="dot dot-live" style="width:6px;height:6px;"></span> Live</div>
+    <div class="tab" onclick="navigate('evento-reporte',{id:'${id}'})">Reporte</div>
+  </div>
+
+  <!-- KPI bar -->
+  <div class="kpi-bar">
+    <div class="kpi-cell">
+      <div class="kpi-cell-label">Registros</div>
+      <div class="kpi-cell-val accent">${k.registros}</div>
+      <div class="kpi-cell-sub">de ~${ev.attendees} esperados</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-cell-label">Dinámicas</div>
+      <div class="kpi-cell-val">${k.dinamicas}</div>
+      <div class="kpi-cell-sub">completadas</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-cell-label">Merch canjeado</div>
+      <div class="kpi-cell-val">${k.merch}</div>
+      <div class="kpi-cell-sub">unidades</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-cell-label">Satisfacción</div>
+      <div class="kpi-cell-val success">${k.satisfaccion}%</div>
+      <div class="kpi-cell-sub">encuesta en tiempo real</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-cell-label">Tiempo promedio</div>
+      <div class="kpi-cell-val">${k.tiempoPromedio}<span style="font-size:14px;color:var(--tx-2)"> min</span></div>
+      <div class="kpi-cell-sub">por dinámica</div>
+    </div>
+  </div>
+
+  <!-- Zones grid -->
+  <div class="section-header mb-12">
+    <span class="section-title">Estado de zonas</span>
+    <button class="btn btn-ghost btn-sm" onclick="showIncidentModal()">+ Reportar incidencia</button>
+  </div>
+  <div class="grid-3 mb-20">
+    ${DATA.zonesLive.map(z => `
+    <div class="zone-card ${zoneStatusClass(z.status)}" onclick="showZoneModal('${z.id}')">
+      <div class="zone-header">
+        <div class="zone-name">${z.name}</div>
+        ${zoneStatusBadge(z.status)}
+      </div>
+      <div style="font-size:11px;color:var(--tx-2);margin-bottom:10px;">${z.supervisor}</div>
+      <div class="zone-meta">
+        <div class="zone-stat">
+          <div class="zone-stat-label">Interacciones</div>
+          <div class="zone-stat-value">${z.interactions}</div>
+        </div>
+        <div class="zone-stat">
+          <div class="zone-stat-label">Actualizado</div>
+          <div class="zone-stat-value" style="font-size:13px;">${z.lastUpdate}</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--tx-2);border-top:1px solid var(--bd-0);padding-top:8px;">${z.notes}</div>
+    </div>`).join('')}
+  </div>
+
+  <!-- Bottom split -->
+  <div class="split split-2-3">
+    <!-- Incidents -->
+    <div>
+      <div class="section-header mb-12">
+        <span class="section-title">Incidencias</span>
+        <span class="badge badge-warning">${DATA.incidents.filter(i=>i.status==='open').length} abiertas</span>
+      </div>
+      ${DATA.incidents.map(i => `
+      <div class="incident-card">
+        <div class="sev-bar sev-${i.status==='resolved'?'resolved':i.sev}"></div>
+        <div class="incident-body">
+          <div class="incident-title">${i.title}</div>
+          <div class="incident-meta">
+            <span>${i.zone}</span>
+            <span class="font-mono">${i.time}</span>
+            <span class="badge ${i.status==='resolved'?'badge-success':'badge-warning'}" style="font-size:10px;padding:1px 6px;">${i.status==='resolved'?'Resuelto':'Abierto'}</span>
+          </div>
+          ${i.action ? `<div style="font-size:11px;color:var(--success);margin-top:3px;">${i.action}</div>` : ''}
+        </div>
+      </div>`).join('')}
+      <button class="btn btn-ghost w-full" style="margin-top:8px;justify-content:center;" onclick="showIncidentModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nueva incidencia
+      </button>
+    </div>
+
+    <!-- Hourly log -->
+    <div>
+      <div class="section-header mb-12">
+        <span class="section-title">Bitácora horaria</span>
+        <button class="btn btn-ghost btn-sm" onclick="showLogModal()">+ Registrar</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:0;">
+          ${DATA.logs.map((l,i) => `
+          <div class="feed-item" style="padding:12px 16px;${i===0?'':''}">
+            <div class="feed-dot-wrap" style="padding-top:0;">
+              <span class="dot dot-${l.estado==='ok'?'success':l.estado==='warn'?'warning':'danger'}"></span>
+              <div class="feed-dot-line"></div>
+            </div>
+            <div class="feed-body">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <span class="feed-title">${l.zona}</span>
+                <span class="font-mono" style="font-size:10px;color:var(--tx-2);">${l.hora}</span>
+                <span class="badge ${l.estado==='ok'?'badge-success':l.estado==='warn'?'badge-warning':'badge-danger'}" style="font-size:9px;padding:1px 5px;">${l.estado.toUpperCase()}</span>
+              </div>
+              <div class="feed-sub">${l.nota} · <span class="font-mono">${l.interacciones} interacciones</span></div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// VIEW: EVENTO - REPORTE
+// ═══════════════════════════════════════════════════════
+routes['evento-reporte'] = function({ id = 'ev4' } = {}) {
+  const ev = DATA.events.find(e => e.id === id) || DATA.events[3];
+  const r = DATA.reportTemplate;
+  setTopbar(ev.name, `<span style="color:var(--tx-2)">Eventos /</span> ${ev.name} <span style="color:var(--tx-2)">/ Reporte</span>`);
+  const c = $('content');
+
+  c.innerHTML = `
+  <!-- Event header compact -->
+  <div class="event-header" style="padding:14px 20px;">
+    <div>
+      <div class="event-title" style="font-size:16px;margin-bottom:4px;">${ev.name}</div>
+      <div class="event-meta">
+        <div class="event-meta-item">${ev.client}</div>
+        <div class="event-meta-item">${ev.date}</div>
+        <div class="event-meta-item">${ev.venue}</div>
+      </div>
+    </div>
+    <div class="event-actions">
+      ${statusBadge(ev.status)}
+      <button class="btn btn-ghost btn-sm" onclick="navigate('evento-briefing',{id:'${id}'})">← Briefing</button>
+      <button class="btn btn-primary" onclick="exportReport()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab" onclick="navigate('evento-briefing',{id:'${id}'})">Briefing</div>
+    <div class="tab" onclick="navigate('evento-live',{id:'${id}'})">Live</div>
+    <div class="tab active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+      Reporte
+    </div>
+  </div>
+
+  <!-- Status callout -->
+  <div style="background:var(--success-dim);border:1px solid var(--success)30;border-radius:var(--r-lg);padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+    <span class="dot dot-success"></span>
+    <span style="font-size:13px;font-weight:500;color:var(--tx-0);">Reporte auto-generado listo</span>
+    <span style="font-size:12px;color:var(--tx-2);">Generado 2h 12min después del cierre · Pendiente de revisión y envío</span>
+  </div>
+
+  <!-- Report sections -->
+
+  <!-- 01 Resumen ejecutivo -->
+  <div class="report-section">
+    <div class="report-section-head">
+      <span class="report-section-num">01</span>
+      Resumen Ejecutivo
+    </div>
+    <div class="report-section-body">
+      <div class="report-kpi-grid">
+        ${[
+          {v:r.totalInteracciones,l:'Interacciones totales'},
+          {v:r.dinamicas,l:'Dinámicas completadas'},
+          {v:r.merch,l:'Merch canjeado'},
+          {v:r.satisfaccion+'%',l:'Satisfacción'},
+        ].map(k => `<div class="report-kpi"><div class="report-kpi-val font-mono">${k.v}</div><div class="report-kpi-label">${k.l}</div></div>`).join('')}
+      </div>
+      <p style="font-size:13px;color:var(--tx-1);line-height:1.7;">${r.summary}</p>
+    </div>
+  </div>
+
+  <!-- 02 KPI por zona -->
+  <div class="report-section">
+    <div class="report-section-head">
+      <span class="report-section-num">02</span>
+      KPIs por Zona
+    </div>
+    <div class="report-section-body" style="padding:0;">
+      <table class="data-table">
+        <thead><tr><th>Zona</th><th>Interacciones</th><th>Satisfacción</th><th>Incidencias</th><th>Estado</th></tr></thead>
+        <tbody>
+          ${r.zones.map(z => `
+          <tr>
+            <td class="primary">${z.name}</td>
+            <td class="mono">${z.interacciones}</td>
+            <td><span style="color:${z.satisfaccion>=90?'var(--success)':'var(--warning)'};" class="font-mono">${z.satisfaccion}%</span></td>
+            <td class="mono">${z.incidencias}</td>
+            <td><span class="badge ${z.incidencias===0?'badge-success':'badge-warning'}">${z.incidencias===0?'Sin incidencias':'Con incidencias'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 03 Incidencias -->
+  <div class="report-section">
+    <div class="report-section-head">
+      <span class="report-section-num">03</span>
+      Registro de Incidencias
+    </div>
+    <div class="report-section-body">
+      <p style="font-size:13px;color:var(--tx-1);margin-bottom:10px;">Se presentaron ${r.incidencias} incidencias durante el evento. Todas fueron resueltas antes de 10 minutos.</p>
+      <div class="grid-2">
+        <div style="background:var(--success-dim);border-radius:var(--r-md);padding:12px;text-align:center;">
+          <div class="font-mono" style="font-size:22px;color:var(--success);">${r.incidencias}</div>
+          <div style="font-size:11px;color:var(--tx-2);">Total incidencias</div>
+        </div>
+        <div style="background:var(--success-dim);border-radius:var(--r-md);padding:12px;text-align:center;">
+          <div class="font-mono" style="font-size:22px;color:var(--success);">100%</div>
+          <div style="font-size:11px;color:var(--tx-2);">Resueltas en &lt;10min</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 Aprendizajes -->
+  <div class="report-section">
+    <div class="report-section-head">
+      <span class="report-section-num">04</span>
+      Aprendizajes y Recomendaciones
+    </div>
+    <div class="report-section-body">
+      ${r.learnings.map((l,i) => `
+      <div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd-0);">
+        <span style="color:var(--accent);font-family:var(--font-mono);font-size:11px;min-width:20px;padding-top:1px;">${String(i+1).padStart(2,'0')}</span>
+        <span style="font-size:13px;color:var(--tx-1);">${l}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Export footer -->
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+    <button class="btn btn-ghost" onclick="showToast('info','Vista previa PDF','Abriendo vista previa del documento')">Vista previa</button>
+    <button class="btn btn-primary" onclick="exportReport()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Exportar y enviar al cliente
+    </button>
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// VIEW: EQUIPO
+// ═══════════════════════════════════════════════════════
+routes['equipo'] = function() {
+  setTopbar('Equipo', '');
+  const c = $('content');
+  c.innerHTML = `
+  <div class="flex-between mb-20">
+    <div class="flex gap-8">
+      <div class="input-wrap" style="width:220px;">
+        <span class="input-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input class="input input-icon" placeholder="Buscar persona..." type="text">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="showToast('info','Nueva persona','Formulario de registro abierto')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar persona
+    </button>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+      <thead><tr>
+        <th>Persona</th><th>Rol</th><th>Zona asignada</th><th>Briefing actual</th><th>Últ. quiz</th><th>Estado</th>
+      </tr></thead>
+      <tbody>
+        ${DATA.team.map(m => `
+        <tr onclick="showMemberModal('${m.id}')">
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="team-avatar" style="width:30px;height:30px;font-size:11px;background:${m.color}20;color:${m.color};border:1.5px solid ${m.color}40;">${m.initials}</div>
+              <span class="primary" style="font-weight:500;color:var(--tx-0);">${m.name}</span>
+            </div>
+          </td>
+          <td>${m.role}</td>
+          <td><span class="badge badge-neutral">${m.zone}</span></td>
+          <td>
+            ${m.briefing === 'ok' ? `<span class="badge badge-success">Completado</span>` :
+              m.briefing === 'pend' ? `<span class="badge badge-neutral">Pendiente</span>` :
+              `<span class="badge badge-danger">Reprobado</span>`}
+          </td>
+          <td class="mono" style="color:${m.quiz>=80?'var(--success)':m.quiz>0?'var(--danger)':'var(--tx-2)'}">${m.quiz > 0 ? m.quiz+'%' : '—'}</td>
+          <td>
+            <div class="status-ring ${m.status === 'ok' ? 'ok' : m.status === 'warn' ? 'warn' : m.status === 'fail' ? 'fail' : 'pend'}" style="width:22px;height:22px;font-size:9px;">
+              ${m.status === 'ok' ? '✓' : m.status === 'warn' ? '!' : m.status === 'fail' ? '✗' : '?'}
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// VIEW: PENDIENTES
+// ═══════════════════════════════════════════════════════
+routes['pendientes'] = function() {
+  setTopbar('Pendientes', '');
+  const c = $('content');
+  const open = DATA.pendientes.filter(p => !p.done).length;
+  c.innerHTML = `
+  <div class="flex-between mb-20">
+    <div style="display:flex;gap:12px;">
+      <div class="metric-card" style="padding:14px 20px;min-width:120px;">
+        <div class="metric-label">Abiertos</div>
+        <div class="metric-value warning" style="font-size:24px;">${open}</div>
+      </div>
+      <div class="metric-card" style="padding:14px 20px;min-width:120px;">
+        <div class="metric-label">Resueltos</div>
+        <div class="metric-value" style="font-size:24px;color:var(--success);">${DATA.pendientes.length - open}</div>
+      </div>
+      <div class="metric-card" style="padding:14px 20px;min-width:120px;">
+        <div class="metric-label">Críticos abiertos</div>
+        <div class="metric-value danger" style="font-size:24px;">${DATA.pendientes.filter(p=>!p.done&&p.priority==='critical').length}</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="showToast('info','Nuevo pendiente','Formulario abierto')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar pendiente
+    </button>
+  </div>
+
+  <div class="section-header mb-12">
+    <span class="section-title">Gato Yapero III</span>
+    <span class="badge badge-danger"><span class="dot dot-live"></span> Evento en vivo hoy</span>
+  </div>
+  <div class="card" style="padding:0 20px;">
+    ${DATA.pendientes.map(p => `
+    <div class="check-item">
+      <div class="check-box ${p.done ? 'checked' : ''}" onclick="togglePendiente('${p.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="check-text">
+        <div class="check-label ${p.done ? 'done' : ''}">${p.text}</div>
+        <div class="check-meta">${p.resp} · ${p.deadline}</div>
+      </div>
+      <span class="check-priority ${p.priority}">${p.priority === 'critical' ? 'Crítico' : p.priority === 'high' ? 'Alto' : 'Normal'}</span>
+    </div>`).join('')}
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// VIEW: BRIEFING HUB
+// ═══════════════════════════════════════════════════════
+routes['briefing-hub'] = function() {
+  setTopbar('Briefings', '');
+  const c = $('content');
+  c.innerHTML = `
+  <div class="grid-3 mb-20">
+    ${DATA.events.map(ev => `
+    <div class="card" style="cursor:pointer;" onclick="navigate('evento-briefing',{id:'${ev.id}'})">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${ev.name}</div>
+          <div style="font-size:11px;color:var(--tx-2);margin-top:2px;">${ev.client} · ${ev.date}</div>
+        </div>
+        ${statusBadge(ev.status)}
+      </div>
+      <div class="card-body">
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:11px;color:var(--tx-2);">Aprobación del equipo</span>
+            <span class="font-mono" style="font-size:11px;">${ev.briefingRate}%</span>
+          </div>
+          <div class="progress-bar" style="height:5px;">
+            <div class="progress-fill ${ev.briefingRate===100?'success':ev.briefingRate>60?'':'danger'}" style="width:${ev.briefingRate}%"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <span class="badge ${ev.briefingRate===100?'badge-success':ev.briefingRate>60?'badge-warning':'badge-danger'}">${ev.briefingRate===100?'Completo':ev.briefingRate>60?'En progreso':'Sin iniciar'}</span>
+          <span class="badge badge-neutral">${ev.team} personas</span>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// VIEW: AJUSTES
+// ═══════════════════════════════════════════════════════
+routes['ajustes'] = function() {
+  setTopbar('Ajustes', '');
+  const c = $('content');
+  c.innerHTML = `
+  <div class="split split-2-3">
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${[
+        {id:'perfil',label:'Perfil y cuenta',active:true},
+        {id:'notif',label:'Notificaciones'},
+        {id:'integ',label:'Integraciones'},
+        {id:'branding',label:'Branding de reportes'},
+        {id:'roles',label:'Roles y permisos'},
+      ].map(item => `
+      <div style="padding:12px 16px;border-radius:var(--r-md);cursor:pointer;background:${item.active?'var(--accent-dim)':'var(--bg-2)'};border:1px solid ${item.active?'var(--accent-glow)':'var(--bd-0)'};color:${item.active?'var(--accent)':'var(--tx-1)'};" onclick="showToast('info','${item.label}','Sección en desarrollo')">
+        <span style="font-size:13px;font-weight:500;">${item.label}</span>
+      </div>`).join('')}
+    </div>
+    <div>
+      <div class="section-header mb-16"><span class="section-title">Perfil y cuenta</span></div>
+      <div class="card">
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+            <div style="width:60px;height:60px;border-radius:50%;background:var(--accent-dim);border:2px solid var(--accent-glow);display:flex;align-items:center;justify-content:center;font-size:20px;font-family:var(--font-display);font-weight:700;color:var(--accent);">${DATA.currentUser?.initials||'CG'}</div>
+            <div>
+              <div style="font-size:16px;font-weight:600;font-family:var(--font-display);color:var(--tx-0);">${DATA.currentUser?.name||'Coordinador General'}</div>
+              <div style="font-size:12px;color:var(--tx-2);">Coordinador General · BTL OPS</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Nombre</label>
+            <input class="input" value="${DATA.currentUser?.name||'Coordinador General'}" type="text">
+          </div>
+          <div class="form-row">
+            <label class="form-label">Correo</label>
+            <input class="input" value="coordinador@btlops.pe" type="email">
+          </div>
+          <div class="form-row">
+            <label class="form-label">Rol en el sistema</label>
+            <input class="input" value="${DATA.currentUser?.name||'Coordinador General'}" type="text" readonly style="opacity:0.5;cursor:not-allowed;">
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+            <button class="btn btn-ghost">Cancelar</button>
+            <button class="btn btn-primary" onclick="showToast('success','Cambios guardados','Tu perfil ha sido actualizado correctamente')">Guardar cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+};
+
+// ═══════════════════════════════════════════════════════
+// MODALS & ACTIONS
+// ═══════════════════════════════════════════════════════
+function showMemberModal(id) {
+  const m = DATA.team.find(t => t.id === id);
+  if (!m) return;
+  showModal(`Perfil: ${m.name}`, `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div class="team-avatar" style="width:48px;height:48px;font-size:16px;background:${m.color}20;color:${m.color};border:2px solid ${m.color}40;">${m.initials}</div>
+      <div>
+        <div style="font-size:16px;font-weight:600;font-family:var(--font-display);color:var(--tx-0);">${m.name}</div>
+        <div style="font-size:12px;color:var(--tx-2);">${m.role} · Zona: ${m.zone}</div>
+      </div>
+      <div class="status-ring ${m.status}" style="margin-left:auto;">${m.status==='ok'?'✓':m.status==='fail'?'✗':'!'}</div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div style="background:var(--bg-3);border-radius:var(--r-md);padding:12px;text-align:center;">
+        <div class="font-mono" style="font-size:22px;color:${m.quiz>=80?'var(--success)':m.quiz>0?'var(--danger)':'var(--tx-2)'};">${m.quiz > 0 ? m.quiz+'%' : '—'}</div>
+        <div style="font-size:11px;color:var(--tx-2);">Puntaje quiz</div>
+      </div>
+      <div style="background:var(--bg-3);border-radius:var(--r-md);padding:12px;text-align:center;">
+        <div style="font-size:18px;color:${m.briefing==='ok'?'var(--success)':m.briefing==='fail'?'var(--danger)':'var(--tx-2)'};">${m.briefing==='ok'?'✓ Aprobado':m.briefing==='fail'?'✗ Reprobado':'Pendiente'}</div>
+        <div style="font-size:11px;color:var(--tx-2);">Estado briefing</div>
+      </div>
+    </div>
+    ${m.status === 'fail' || m.status === 'pend' ? `
+    <div style="background:var(--warning-dim);border:1px solid var(--warning)30;border-radius:var(--r-md);padding:12px;font-size:13px;color:var(--tx-1);">
+      ${m.status === 'fail' ? '⚠ Esta persona reprobó el quiz. Se recomienda una sesión de refuerzo antes del evento.' : '⚠ Esta persona aún no ha revisado el briefing. Envía un recordatorio.'}
+    </div>` : ''}`,
+    [`<button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>`,
+     `<button class="btn btn-primary" onclick="closeModal();showToast('success','Recordatorio enviado','Push notification enviada a ${m.name}')">Enviar recordatorio</button>`]);
+}
+
+function showIncidentModal() {
+  showModal('Reportar Incidencia — Formato SARE', `
+    <div class="form-row">
+      <label class="form-label">S — Situación: ¿Qué ocurrió?</label>
+      <select class="input"><option>Seleccionar categoría...</option><option>Falla técnica</option><option>Consumidor conflictivo</option><option>Stock agotado</option><option>Cola excesiva</option><option>Personal ausente</option><option>Otro</option></select>
+      <input class="input" style="margin-top:6px;" placeholder="Descripción breve..." type="text">
+    </div>
+    <div class="form-row">
+      <label class="form-label">A — Área: ¿Dónde?</label>
+      <select class="input"><option>Seleccionar zona...</option>${DATA.zonesLive.map(z=>`<option>${z.name}</option>`).join('')}</select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">R — Requerimiento: ¿Qué se necesita?</label>
+      <select class="input"><option>Seleccionar tipo...</option><option>Soporte técnico</option><option>Reposición de material</option><option>Intervención del coordinador</option><option>Soporte de personal</option><option>Decisión del cliente</option></select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">E — Estado: ¿Qué acción tomaste?</label>
+      <input class="input" placeholder="Acción tomada hasta el momento..." type="text">
+    </div>
+    <div style="background:var(--info-dim);border-radius:var(--r-md);padding:10px 12px;font-size:12px;color:var(--info);margin-top:4px;">
+      <strong>Escalación sugerida:</strong> Este tipo de incidencia corresponde al Supervisor de zona. Si no se resuelve en 5 min, escala al Coordinador.
+    </div>`,
+    [`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>`,
+     `<button class="btn btn-primary" onclick="closeModal();showToast('success','Incidencia reportada','Notificación enviada al coordinador con formato SARE')">Registrar incidencia</button>`]);
+}
+
+function showZoneModal(zid) {
+  const z = DATA.zonesLive.find(z => z.id === zid);
+  if (!z) return;
+  showModal(`Zona: ${z.name}`, `
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      ${zoneStatusBadge(z.status)}
+      <span style="font-size:13px;color:var(--tx-2);">Supervisor: ${z.supervisor}</span>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div style="background:var(--bg-3);border-radius:var(--r-md);padding:12px;text-align:center;">
+        <div class="font-mono" style="font-size:22px;color:var(--accent);">${z.interactions}</div>
+        <div style="font-size:11px;color:var(--tx-2);">Interacciones</div>
+      </div>
+      <div style="background:var(--bg-3);border-radius:var(--r-md);padding:12px;text-align:center;">
+        <div class="font-mono" style="font-size:22px;color:var(--tx-0);">${z.lastUpdate}</div>
+        <div style="font-size:11px;color:var(--tx-2);">Última actualización</div>
+      </div>
+    </div>
+    <div style="background:var(--bg-3);border-radius:var(--r-md);padding:12px;margin-bottom:12px;">
+      <div style="font-size:11px;color:var(--tx-2);margin-bottom:4px;">Nota del supervisor</div>
+      <div style="font-size:13px;color:var(--tx-1);">${z.notes}</div>
+    </div>`,
+    [`<button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>`,
+     `<button class="btn btn-primary" onclick="closeModal();showIncidentModal()">Reportar incidencia</button>`]);
+}
+
+function showLogModal() {
+  showModal('Registrar Bitácora Horaria', `
+    <div style="font-size:12px;color:var(--tx-2);margin-bottom:14px;font-family:var(--font-mono);">Hora actual: 15:30 · Zona asignada: Gaming A</div>
+    <div class="form-row">
+      <label class="form-label">Estado general de la zona</label>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" style="flex:1;justify-content:center;background:var(--success-dim);border-color:var(--success);color:var(--success);" id="log-ok" onclick="selectLogState('ok')">Verde — Operativo</button>
+        <button class="btn" style="flex:1;justify-content:center;" id="log-warn" onclick="selectLogState('warn')">Ámbar — Atención</button>
+        <button class="btn" style="flex:1;justify-content:center;" id="log-crit" onclick="selectLogState('crit')">Rojo — Crítico</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Interacciones en esta hora</label>
+      <input class="input" type="number" placeholder="Número de interacciones..." value="48">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Incidencias en la hora</label>
+      <input class="input" type="text" placeholder="Ninguna / descripción breve...">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Nota operativa</label>
+      <input class="input" type="text" placeholder="Observaciones, novedades, etc.">
+    </div>`,
+    [`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>`,
+     `<button class="btn btn-primary" onclick="closeModal();showToast('success','Bitácora registrada','Entrada de las 15:30 guardada para Gaming A')">Guardar bitácora</button>`]);
+}
+
+function showQuizModal() {
+  showModal('Preguntas del Quiz — Gato Yapero III', `
+    <p style="font-size:12px;color:var(--tx-2);margin-bottom:14px;">6 preguntas · Aprobación mínima: 80%</p>
+    ${[
+      {n:'01',q:'¿Cuántas veces puede participar un consumidor en la dinámica principal?',a:'Una vez por persona. No se permiten repeticiones.'},
+      {n:'02',q:'Si un consumidor solicita participar una segunda vez, ¿qué haces?',a:'Aplico el script de desvío y, si persiste, llamo a mi supervisor.'},
+      {n:'03',q:'¿A quién reportas si hay una fila de más de 15 personas en tu zona?',a:'Al supervisor de zona de forma inmediata vía radio o mensaje.'},
+      {n:'04',q:'¿Cuál es el formato para reportar una incidencia?',a:'Formato SARE: Situación, Área, Requerimiento, Estado.'},
+      {n:'05',q:'¿Cuándo puedes decidir una acción de forma autónoma sin escalar?',a:'Cuando la acción se puede ejecutar en menos de 60 segundos sin afectar la mecánica del evento.'},
+      {n:'06',q:'¿Cuál es tu KPI asignado para esta activación?',a:'Mínimo 50 interacciones por hora en mi zona, con tiempo promedio menor a 4 minutos.'},
+    ].map(q => `
+    <div style="margin-bottom:14px;border-bottom:1px solid var(--bd-0);padding-bottom:14px;">
+      <div style="display:flex;gap:8px;margin-bottom:4px;">
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--accent);">${q.n}</span>
+        <span style="font-size:13px;font-weight:500;color:var(--tx-0);">${q.q}</span>
+      </div>
+      <div style="font-size:12px;color:var(--success);padding-left:20px;">→ ${q.a}</div>
+    </div>`).join('')}`,
+    [`<button class="btn btn-primary" onclick="closeModal()">Cerrar</button>`]);
+}
+
+function openNewEventModal() {
+  showModal('Crear Nuevo Evento', `
+    <div class="form-row">
+      <label class="form-label">Nombre del evento</label>
+      <input class="input" type="text" placeholder="Ej: Gato Yapero IV">
+    </div>
+    <div class="grid-2">
+      <div class="form-row">
+        <label class="form-label">Cliente / Marca</label>
+        <input class="input" type="text" placeholder="Nombre del cliente">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Tipo de activación</label>
+        <select class="input"><option>Sampling</option><option>Gaming / Experiencial</option><option>Foto Spot</option><option>Road Show</option><option>Otro</option></select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-row">
+        <label class="form-label">Fecha</label>
+        <input class="input" type="date">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Horario</label>
+        <input class="input" type="text" placeholder="10:00 – 18:00">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Venue</label>
+      <input class="input" type="text" placeholder="Nombre y dirección del venue">
+    </div>
+    <div class="grid-2">
+      <div class="form-row">
+        <label class="form-label">Asistentes esperados</label>
+        <input class="input" type="number" placeholder="500">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Personas en equipo</label>
+        <input class="input" type="number" placeholder="6">
+      </div>
+    </div>`,
+    [`<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>`,
+     `<button class="btn btn-primary" onclick="closeModal();showToast('success','Evento creado','El evento fue creado. Ahora puedes configurar el briefing y el equipo.')">Crear evento</button>`]);
+}
+
+function togglePendiente(id) {
+  const p = DATA.pendientes.find(x => x.id === id);
+  if (p) {
+    p.done = !p.done;
+    navigate('pendientes');
+    showToast(p.done ? 'success' : 'info', p.done ? 'Pendiente cerrado' : 'Pendiente reabierto', p.text.substring(0, 50) + '...');
+  }
+}
+
+function sendReminder() {
+  showToast('success', 'Recordatorio enviado', '2 miembros del equipo con briefing pendiente han sido notificados');
+}
+
+function exportReport() {
+  showToast('info', 'Generando PDF...', 'El reporte se está preparando para exportación');
+  setTimeout(() => showToast('success', 'PDF generado', 'Reporte de Movistar Play Day listo para envío'), 2000);
+}
+
+function selectLogState(state) {
+  ['ok','warn','crit'].forEach(s => {
+    const btn = document.getElementById('log-'+s);
+    if (!btn) return;
+    if (s === state) {
+      if (s === 'ok') { btn.style.background='var(--success-dim)'; btn.style.borderColor='var(--success)'; btn.style.color='var(--success)'; }
+      if (s === 'warn') { btn.style.background='var(--warning-dim)'; btn.style.borderColor='var(--warning)'; btn.style.color='var(--warning)'; }
+      if (s === 'crit') { btn.style.background='var(--danger-dim)'; btn.style.borderColor='var(--danger)'; btn.style.color='var(--danger)'; }
+    } else {
+      btn.style.background='transparent'; btn.style.borderColor='var(--bd-1)'; btn.style.color='var(--tx-1)';
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  selectedRole = null;
+  renderLogin();
+});
+</script>
+</body>
+</html>
